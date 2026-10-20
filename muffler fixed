@@ -53,18 +53,10 @@ imageLabel.BackgroundTransparency = 1
 imageLabel.Image = "rbxassetid://131767322927740" -- Image Asset ID
 imageLabel.ImageTransparency = 1 -- Start fully invisible
 
--- Create Text Label (Placed inside the image so it sits on top)
-local textLabel = Instance.new("TextLabel", imageLabel)
-textLabel.Size = UDim2.new(1, 0, 1, 0) -- Fills the entire size of the image background
-textLabel.Position = UDim2.new(0, 0, 0, 0)
-textLabel.Text = "crouch"
-textLabel.TextScaled = true
-textLabel.BackgroundTransparency = 1
-textLabel.TextColor3 = Color3.new(0.96, 0.96, 0.86) -- BEIGE TEXT
-textLabel.Font = Enum.Font.Oswald
-textLabel.TextTransparency = 1 -- Start fully invisible to match background
+-- Fix to prevent the image from looking squished
+imageLabel.ScaleType = Enum.ScaleType.Fit
 
--- Tween Configurations (Fades both Image and Text simultaneously)
+-- Tween Configurations (Fades Image)
 local fadeInInfo = TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local fadeOutInfo = TweenInfo.new(1.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In) -- Slowly disappears
 
@@ -72,13 +64,8 @@ local fadeOutInfo = TweenInfo.new(1.5, Enum.EasingStyle.Quad, Enum.EasingDirecti
 local imgFadeIn = TweenService:Create(imageLabel, fadeInInfo, {ImageTransparency = 0})
 local imgFadeOut = TweenService:Create(imageLabel, fadeOutInfo, {ImageTransparency = 1})
 
--- Tweens for the Text Overlaid on top
-local txtFadeIn = TweenService:Create(textLabel, fadeInInfo, {TextTransparency = 0})
-local txtFadeOut = TweenService:Create(textLabel, fadeOutInfo, {TextTransparency = 1})
-
--- 1. "crouch" Phase: Make image background and text appear quickly
+-- 1. "crouch" Phase: Make image background appear quickly
 imgFadeIn:Play()
-txtFadeIn:Play()
 
 -- Give player 2 seconds to crouch
 wait(2)
@@ -97,10 +84,8 @@ end
 -- Player crouched in time → wait 3 more seconds
 wait(3)
 
--- 2. "stand up" Phase: Switch text and start the slow fade out
-textLabel.Text = "stand up"
+-- 2. "stand up" Phase: Start the slow fade out of the image background
 imgFadeOut:Play()
-txtFadeOut:Play()
 
 -- Wait 1 extra second before checking
 wait(1)
@@ -120,7 +105,7 @@ if not stoodUp then
     playDamageSound()
     local humanoid = chr:FindFirstChildOfClass("Humanoid")
     if humanoid then
-        humanoid:TakeDamage(30)
+        humanoid:TakeDamage(0)
     end
 end
 
